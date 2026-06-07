@@ -32,7 +32,6 @@ export function Footer() {
           <h4 className="font-bold text-white mb-4">Contact</h4>
           <address className="text-sm not-italic space-y-2">
             <p>A-20 Raj Shopping Center,<br/>Near Swagat Hall & Umiya Hospital,<br/>Ranip, Ahmedabad - 382480</p>
-            <p className="mt-4"><strong>Rakesh Patel:</strong> +91 9537731072</p>
             <p><strong>Amit Patel:</strong> +91 9825007296</p>
             <p><strong>Email:</strong> rkdpharma73@yahoo.com</p>
           </address>
