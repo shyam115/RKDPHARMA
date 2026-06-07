@@ -28,7 +28,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       
       {/* WhatsApp FAB */}
       <a 
-        href="https://wa.me/919537731072" 
+        href="https://wa.me/919825007296" 
         target="_blank" 
         rel="noopener noreferrer"
         className="fixed bottom-6 right-6 bg-[#25D366] text-white p-4 rounded-full shadow-lg hover:bg-[#128C7E] transition-colors z-50 flex items-center justify-center hover:scale-110 active:scale-95 duration-200"

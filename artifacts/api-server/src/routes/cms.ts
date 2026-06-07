@@ -112,9 +112,9 @@ router.get("/cms/contact-info", async (_req, res): Promise<void> => {
     [info] = await db.insert(contactInfoTable).values({
       address: "A-20 Raj Shopping Center, Near Swagat Hall & Umiya Hospital, Ranip, Ahmedabad - 382480",
       email: "rkdpharma73@yahoo.com",
-      phone1: "+91 9537731072",
+      phone1: "+91 9825007296",
       phone2: "+91 9825007296",
-      whatsapp: "+919537731072",
+      whatsapp: "+919825007296",
       mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3671.2635!2d72.6024!3d23.0791!",
     }).returning();
   }

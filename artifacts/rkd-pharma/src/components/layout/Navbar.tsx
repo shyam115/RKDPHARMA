@@ -22,26 +22,34 @@ export function Navbar() {
       <div className="bg-primary text-primary-foreground py-1">
         <div className="container mx-auto px-4 flex justify-between items-center text-xs">
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1"><Phone size={12}/> +91 9537731072</span>
-            <span className="flex items-center gap-1"><Mail size={12}/> rkdpharma73@yahoo.com</span>
+            <span className="flex items-center gap-1">
+              <Phone size={12} /> +91 9825007296
+            </span>
+            <span className="flex items-center gap-1">
+              <Mail size={12} /> rkdpharma73@yahoo.com
+            </span>
           </div>
-          <div className="hidden sm:block">
-            Special Rates & Fast Services
-          </div>
+          <div className="hidden sm:block">Special Rates & Fast Services</div>
         </div>
       </div>
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <Link href="/">
-          <span className="text-2xl font-bold text-primary tracking-tight cursor-pointer">RKD Pharma</span>
+          <span className="text-2xl font-bold text-primary tracking-tight cursor-pointer">
+            RKD Pharma
+          </span>
         </Link>
-        
+
         <nav className="hidden md:flex gap-6 items-center">
           {navLinks.map((link) => (
             <Link key={link.href} href={link.href}>
-              <span className={cn(
-                "text-sm font-medium transition-colors hover:text-primary cursor-pointer",
-                location === link.href ? "text-primary" : "text-muted-foreground"
-              )}>
+              <span
+                className={cn(
+                  "text-sm font-medium transition-colors hover:text-primary cursor-pointer",
+                  location === link.href
+                    ? "text-primary"
+                    : "text-muted-foreground",
+                )}
+              >
                 {link.label}
               </span>
             </Link>
@@ -61,10 +69,10 @@ export function Navbar() {
         <div className="md:hidden absolute top-full left-0 w-full bg-background border-b shadow-lg py-4 px-4 flex flex-col gap-4">
           {navLinks.map((link) => (
             <Link key={link.href} href={link.href}>
-              <span 
+              <span
                 className={cn(
                   "block text-lg font-medium transition-colors cursor-pointer",
-                  location === link.href ? "text-primary" : "text-foreground"
+                  location === link.href ? "text-primary" : "text-foreground",
                 )}
                 onClick={() => setIsOpen(false)}
               >
