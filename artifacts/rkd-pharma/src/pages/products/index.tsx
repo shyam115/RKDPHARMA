@@ -32,10 +32,10 @@ export default function Products() {
   const { data: productsPage, isLoading } = useGetProducts({
     search: search || undefined,
     category: category !== "all" ? category : undefined,
-    limit: 40
+    limit: 200
   }, {
     query: {
-      queryKey: getGetProductsQueryKey({ search, category, limit: 40 })
+      queryKey: getGetProductsQueryKey({ search, category, limit: 200 })
     }
   });
 
@@ -75,10 +75,7 @@ export default function Products() {
                 <SelectItem value="Emergency Medicines">Emergency Medicines</SelectItem>
                 <SelectItem value="Life Saving Drugs">Life Saving Drugs</SelectItem>
                 <SelectItem value="Specialty Injections">Specialty Injections</SelectItem>
-                <SelectItem value="Critical Care Medicines">Critical Care Medicines</SelectItem>
-                <SelectItem value="ICU Medicines">ICU Medicines</SelectItem>
-                <SelectItem value="Anaesthesia Products">Anaesthesia Products</SelectItem>
-                <SelectItem value="Anti Infectives">Anti Infectives</SelectItem>
+                <SelectItem value="Critical Care">Critical Care</SelectItem>
               </SelectContent>
             </Select>
           </div>
