@@ -5,7 +5,7 @@ import {
 } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Loader2, X, Package } from "lucide-react";
+import { Plus, Edit, Trash2, Loader2, X, Package, ImageIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,7 +14,27 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Brand, BrandInput } from "@workspace/api-client-react";
 
-const EMPTY: BrandInput = { name: "", description: "", displayOrder: 0 };
+const EMPTY: BrandInput = { name: "", logoUrl: "", description: "", displayOrder: 0 };
+
+/** Small square avatar — shows logo if URL provided, else first letter */
+function BrandAvatar({ name, logoUrl }: { name: string; logoUrl?: string | null }) {
+  const [imgError, setImgError] = useState(false);
+  if (logoUrl && !imgError) {
+    return (
+      <img
+        src={logoUrl}
+        alt={name}
+        onError={() => setImgError(true)}
+        className="h-9 w-9 rounded-lg object-contain border border-slate-200 bg-white p-0.5 flex-shrink-0"
+      />
+    );
+  }
+  return (
+    <div className="h-9 w-9 rounded-lg bg-secondary/10 border border-secondary/20 flex items-center justify-center flex-shrink-0">
+      <span className="text-secondary font-bold text-sm">{name.charAt(0).toUpperCase()}</span>
+    </div>
+  );
+}
 
 interface BrandFormProps {
   initial: BrandInput;
@@ -26,7 +46,11 @@ interface BrandFormProps {
 
 function BrandForm({ initial, onSave, onCancel, saving, title }: BrandFormProps) {
   const [form, setForm] = useState<BrandInput>(initial);
-  const set = <K extends keyof BrandInput>(k: K, v: BrandInput[K]) => setForm(f => ({ ...f, [k]: v }));
+  const [imgError, setImgError] = useState(false);
+  const set = <K extends keyof BrandInput>(k: K, v: BrandInput[K]) => {
+    setForm(f => ({ ...f, [k]: v }));
+    if (k === "logoUrl") setImgError(false);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -36,6 +60,38 @@ function BrandForm({ initial, onSave, onCancel, saving, title }: BrandFormProps)
           <button onClick={onCancel} className="text-slate-400 hover:text-slate-600"><X className="h-5 w-5" /></button>
         </div>
         <div className="p-6 space-y-4">
+          {/* Logo preview + URL */}
+          <div className="flex gap-4 items-start">
+            <div className="flex-shrink-0">
+              {form.logoUrl && !imgError ? (
+                <img
+                  src={form.logoUrl}
+                  alt={form.name}
+                  onError={() => setImgError(true)}
+                  className="h-20 w-20 rounded-xl object-contain border border-slate-200 bg-slate-50 p-1"
+                />
+              ) : (
+                <div className="h-20 w-20 rounded-xl bg-secondary/10 border-2 border-dashed border-secondary/30 flex flex-col items-center justify-center gap-1">
+                  {form.name ? (
+                    <span className="text-3xl font-bold text-secondary">{form.name.charAt(0).toUpperCase()}</span>
+                  ) : (
+                    <ImageIcon className="h-7 w-7 text-slate-300" />
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="flex-1">
+              <Label>Brand Logo URL</Label>
+              <Input
+                value={form.logoUrl ?? ""}
+                onChange={e => set("logoUrl", e.target.value)}
+                placeholder="https://example.com/logo.png"
+                className="mt-1"
+              />
+              <p className="text-xs text-slate-400 mt-1">Paste a direct image URL. Leave blank to show brand initial.</p>
+            </div>
+          </div>
+
           <div>
             <Label>Brand Name *</Label>
             <Input value={form.name} onChange={e => set("name", e.target.value)} placeholder="e.g. Cipla" className="mt-1" />
@@ -121,6 +177,7 @@ export default function AdminBrands() {
           title={modal.mode === "add" ? "Add Brand" : "Edit Brand"}
           initial={modal.mode === "add" ? EMPTY : {
             name: modal.brand.name,
+            logoUrl: modal.brand.logoUrl ?? "",
             description: modal.brand.description ?? "",
             displayOrder: modal.brand.displayOrder ?? 0,
           }}
@@ -147,7 +204,7 @@ export default function AdminBrands() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-12">ID</TableHead>
+                <TableHead className="w-16 pl-4">Logo</TableHead>
                 <TableHead>Brand Name</TableHead>
                 <TableHead>Description</TableHead>
                 <TableHead className="w-24 text-center">Products</TableHead>
@@ -158,9 +215,13 @@ export default function AdminBrands() {
             <TableBody>
               {brands?.map((brand) => (
                 <TableRow key={brand.id} className="hover:bg-slate-50">
-                  <TableCell className="font-medium text-slate-400 text-xs">{brand.id}</TableCell>
+                  <TableCell className="pl-4">
+                    <BrandAvatar name={brand.name} logoUrl={brand.logoUrl} />
+                  </TableCell>
                   <TableCell className="font-semibold text-slate-800">{brand.name}</TableCell>
-                  <TableCell className="text-sm text-slate-500 max-w-64 truncate">{brand.description || <span className="italic text-slate-300">No description</span>}</TableCell>
+                  <TableCell className="text-sm text-slate-500 max-w-64 truncate">
+                    {brand.description || <span className="italic text-slate-300">No description</span>}
+                  </TableCell>
                   <TableCell className="text-center">
                     <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
                       <Package className="h-3.5 w-3.5" /> {brand.productCount ?? 0}

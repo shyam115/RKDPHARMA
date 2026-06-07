@@ -5,7 +5,7 @@ import {
 } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Search, Loader2, Star, X } from "lucide-react";
+import { Plus, Edit, Trash2, Search, Loader2, Star, X, ImageIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,8 +27,28 @@ const CATEGORIES = [
 
 const EMPTY: ProductInput = {
   name: "", brandName: "", category: CATEGORIES[0], composition: "",
-  description: "", featured: false,
+  description: "", imageUrl: "", featured: false,
 };
+
+/** Small square avatar — shows image if URL provided, else first letter */
+function ProductAvatar({ name, imageUrl }: { name: string; imageUrl?: string | null }) {
+  const [imgError, setImgError] = useState(false);
+  if (imageUrl && !imgError) {
+    return (
+      <img
+        src={imageUrl}
+        alt={name}
+        onError={() => setImgError(true)}
+        className="h-9 w-9 rounded-lg object-cover border border-slate-200 flex-shrink-0"
+      />
+    );
+  }
+  return (
+    <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center flex-shrink-0">
+      <span className="text-primary font-bold text-sm">{name.charAt(0).toUpperCase()}</span>
+    </div>
+  );
+}
 
 interface ProductFormProps {
   initial: ProductInput;
@@ -41,7 +61,11 @@ interface ProductFormProps {
 
 function ProductForm({ initial, brands, onSave, onCancel, saving, title }: ProductFormProps) {
   const [form, setForm] = useState<ProductInput>(initial);
-  const set = (k: keyof ProductInput, v: string | boolean) => setForm(f => ({ ...f, [k]: v }));
+  const [imgError, setImgError] = useState(false);
+  const set = (k: keyof ProductInput, v: string | boolean) => {
+    setForm(f => ({ ...f, [k]: v }));
+    if (k === "imageUrl") setImgError(false);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -51,6 +75,38 @@ function ProductForm({ initial, brands, onSave, onCancel, saving, title }: Produ
           <button onClick={onCancel} className="text-slate-400 hover:text-slate-600"><X className="h-5 w-5" /></button>
         </div>
         <div className="p-6 space-y-4">
+          {/* Image preview + URL */}
+          <div className="flex gap-4 items-start">
+            <div className="flex-shrink-0">
+              {form.imageUrl && !imgError ? (
+                <img
+                  src={form.imageUrl}
+                  alt={form.name}
+                  onError={() => setImgError(true)}
+                  className="h-20 w-20 rounded-xl object-cover border border-slate-200"
+                />
+              ) : (
+                <div className="h-20 w-20 rounded-xl bg-primary/10 border-2 border-dashed border-primary/30 flex flex-col items-center justify-center gap-1">
+                  {form.name ? (
+                    <span className="text-2xl font-bold text-primary">{form.name.charAt(0).toUpperCase()}</span>
+                  ) : (
+                    <ImageIcon className="h-7 w-7 text-slate-300" />
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="flex-1">
+              <Label>Product Image URL</Label>
+              <Input
+                value={form.imageUrl ?? ""}
+                onChange={e => set("imageUrl", e.target.value)}
+                placeholder="https://example.com/image.jpg"
+                className="mt-1"
+              />
+              <p className="text-xs text-slate-400 mt-1">Paste a direct image URL. Leave blank to show the product initial.</p>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label>Product Name *</Label>
@@ -98,7 +154,7 @@ function ProductForm({ initial, brands, onSave, onCancel, saving, title }: Produ
               onChange={e => set("featured", e.target.checked)}
               className="h-4 w-4 rounded border-slate-300 text-primary"
             />
-            <Label htmlFor="featured" className="cursor-pointer">Mark as Featured Product <span className="text-slate-400 font-normal">(shown on homepage)</span></Label>
+            <Label htmlFor="featured" className="cursor-pointer">Mark as Featured <span className="text-slate-400 font-normal">(shown on homepage)</span></Label>
           </div>
         </div>
         <div className="flex justify-end gap-3 p-6 border-t border-slate-200">
@@ -176,6 +232,7 @@ export default function AdminProducts() {
             composition: modal.product.composition,
             description: modal.product.description ?? "",
             packaging: modal.product.packaging ?? "",
+            imageUrl: modal.product.imageUrl ?? "",
             featured: modal.product.featured ?? false,
           }}
           brands={brandNames}
@@ -223,7 +280,7 @@ export default function AdminProducts() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-12">ID</TableHead>
+                  <TableHead className="w-12 pl-4">Image</TableHead>
                   <TableHead>Product Name</TableHead>
                   <TableHead>Brand</TableHead>
                   <TableHead>Category</TableHead>
@@ -235,7 +292,9 @@ export default function AdminProducts() {
               <TableBody>
                 {productsPage?.data?.map((product) => (
                   <TableRow key={product.id} className="hover:bg-slate-50">
-                    <TableCell className="font-medium text-slate-400 text-xs">{product.id}</TableCell>
+                    <TableCell className="pl-4">
+                      <ProductAvatar name={product.name} imageUrl={product.imageUrl} />
+                    </TableCell>
                     <TableCell className="font-medium text-slate-800">{product.name}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className="text-xs">{product.brandName}</Badge>
