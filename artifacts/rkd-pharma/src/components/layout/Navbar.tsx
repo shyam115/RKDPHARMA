@@ -18,39 +18,36 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/20 glass">
-      <div className="bg-primary text-primary-foreground py-1.5">
-        <div className="container mx-auto px-4 flex justify-between items-center text-xs font-medium tracking-wide">
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-2">
-              <Phone size={14} className="text-secondary" /> +91 9537731072
+    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
+      <div className="bg-primary text-primary-foreground py-1">
+        <div className="container mx-auto px-4 flex justify-between items-center text-xs">
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1">
+              <Phone size={12} /> +91 9825007296
             </span>
-            <span className="flex items-center gap-2 hidden sm:flex">
-              <Mail size={14} className="text-secondary" /> rkdpharma73@yahoo.com
+            <span className="flex items-center gap-1">
+              <Mail size={12} /> rkdpharma73@yahoo.com
             </span>
           </div>
-          <div className="hidden md:block text-primary-foreground/80">Special Rates & Fast Services Since 2012</div>
+          <div className="hidden sm:block">Special Rates & Fast Services</div>
         </div>
       </div>
       <div className="container mx-auto px-4 h-20 flex items-center justify-between">
         <Link href="/">
-          <span className="text-2xl font-bold text-primary tracking-tight cursor-pointer flex items-center gap-2">
-            <div className="w-8 h-8 bg-primary rounded flex items-center justify-center text-white">
-              <span className="text-lg">R</span>
-            </div>
+          <span className="text-2xl font-bold text-primary tracking-tight cursor-pointer">
             RKD Pharma
           </span>
         </Link>
 
-        <nav className="hidden md:flex gap-8 items-center">
+        <nav className="hidden md:flex gap-6 items-center">
           {navLinks.map((link) => (
             <Link key={link.href} href={link.href}>
               <span
                 className={cn(
-                  "text-sm font-semibold uppercase tracking-wide transition-colors hover:text-primary cursor-pointer border-b-2 py-1",
+                  "text-sm font-medium transition-colors hover:text-primary cursor-pointer",
                   location === link.href
-                    ? "text-primary border-primary"
-                    : "text-slate-600 border-transparent",
+                    ? "text-primary"
+                    : "text-muted-foreground",
                 )}
               >
                 {link.label}
@@ -74,8 +71,8 @@ export function Navbar() {
             <Link key={link.href} href={link.href}>
               <span
                 className={cn(
-                  "block text-lg font-semibold uppercase tracking-wide transition-colors cursor-pointer",
-                  location === link.href ? "text-primary" : "text-slate-600",
+                  "block text-lg font-medium transition-colors cursor-pointer",
+                  location === link.href ? "text-primary" : "text-foreground",
                 )}
                 onClick={() => setIsOpen(false)}
               >
