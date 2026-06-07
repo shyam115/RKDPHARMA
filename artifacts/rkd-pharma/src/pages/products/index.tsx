@@ -7,6 +7,24 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Search, Filter, Loader2, Pill } from "lucide-react";
 
+function ProductImage({ imageUrl, name }: { imageUrl: string | null; name: string }) {
+  const [error, setError] = useState(false);
+  return (
+    <div className="h-48 bg-slate-50 flex items-center justify-center p-6 border-b border-slate-100 group-hover:bg-primary/5 transition-colors">
+      {imageUrl && !error ? (
+        <img
+          src={imageUrl}
+          alt={name}
+          onError={() => setError(true)}
+          className="w-full h-full object-contain mix-blend-multiply"
+        />
+      ) : (
+        <Pill className="w-20 h-20 text-slate-200 group-hover:text-primary/30 transition-colors" />
+      )}
+    </div>
+  );
+}
+
 export default function Products() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
@@ -81,13 +99,7 @@ export default function Products() {
                     Featured
                   </div>
                 )}
-                <div className="h-48 bg-slate-50 flex items-center justify-center p-6 border-b border-slate-100 group-hover:bg-primary/5 transition-colors">
-                  {product.imageUrl ? (
-                    <img src={product.imageUrl} alt={product.name} className="w-full h-full object-contain mix-blend-multiply" />
-                  ) : (
-                    <Pill className="w-20 h-20 text-slate-200 group-hover:text-primary/30 transition-colors" />
-                  )}
-                </div>
+                <ProductImage imageUrl={product.imageUrl ?? null} name={product.name} />
                 <div className="p-6 flex-1 flex flex-col">
                   <div className="text-xs font-bold text-secondary uppercase tracking-wider mb-2">{product.category}</div>
                   <h3 className="font-bold text-xl mb-2 text-slate-900 group-hover:text-primary transition-colors">{product.name}</h3>
