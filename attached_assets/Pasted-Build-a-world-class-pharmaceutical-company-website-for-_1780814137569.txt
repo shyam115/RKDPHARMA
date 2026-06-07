@@ -1,0 +1,419 @@
+Build a world-class pharmaceutical company website for "RKD Pharma".
+
+Company Information:
+
+Company Name: RKD Pharma
+Tagline: Special Rates & Fast Services
+Established: Since 2012
+
+Address:
+A-20 Raj Shopping Center,
+Near Swagat Hall & Umiya Hospital,
+Ranip, Ahmedabad - 382480
+
+Contact Persons:
+Rakesh Patel
++91 9537731072
++91 8733897771
+
+Amit Patel
++91 9825007296
++91 9099343262
+
+Email:
+[rkdpharma73@yahoo.com](mailto:rkdpharma73@yahoo.com)
+
+Business Type:
+Pharmaceutical Distributor and Dealer
+
+Specialization:
+
+* Life Saving Drugs
+* Emergency Medicines
+* Antibiotic Injections
+* Specialty Injections
+
+=================================================
+
+TECH STACK
+
+Frontend:
+
+* Next.js 15
+* TypeScript
+* Tailwind CSS
+* Shadcn UI
+* Framer Motion
+* React Query
+* Axios
+
+Backend:
+
+* Node.js
+* Express.js
+* TypeScript
+
+Database:
+
+* PostgreSQL
+* Prisma ORM
+
+Authentication:
+
+* JWT Authentication
+* Refresh Tokens
+* Role Based Access
+
+Storage:
+
+* Cloudinary
+
+Deployment:
+
+* Frontend: Vercel
+* Backend: AWS EC2
+* Database: PostgreSQL
+
+=================================================
+
+DESIGN REQUIREMENTS
+
+Create a premium pharmaceutical website.
+
+Theme:
+
+* Medical Blue
+* Cyan
+* White
+* Emerald Green
+
+UI Style:
+
+* Modern Glassmorphism
+* Frosted Glass Cards
+* Smooth Animations
+* Professional Healthcare Design
+* Soft Shadows
+* Premium Enterprise Look
+
+Website must look like:
+
+* Pfizer Corporate
+* Cipla
+* Abbott
+* Zydus
+
+Use:
+
+* Realistic pharmaceutical images
+* Doctors
+* Medical laboratories
+* Healthcare distribution
+* Pharmaceutical warehouses
+* Medicine packaging
+* Emergency healthcare visuals
+
+Animations:
+
+* Framer Motion
+* Fade Up
+* Scale In
+* Slide Left
+* Scroll Reveal
+
+=================================================
+
+PUBLIC WEBSITE PAGES
+
+1. Landing Page
+2. Home Page
+3. About Us
+4. Products
+5. Product Details
+6. Brands We Deal In
+7. Gallery
+8. Contact Us
+9. Privacy Policy
+10. Terms & Conditions
+11. Disclaimer
+12. Careers
+13. FAQs
+14. Testimonials
+15. Sitemap
+16. 404 Page
+
+=================================================
+
+HOME PAGE SECTIONS
+
+Hero Section
+
+Headline:
+Trusted Pharmaceutical Distributor Since 2012
+
+Subheading:
+Providing Life Saving Medicines, Emergency Drugs, Antibiotic Injections and Specialty Healthcare Products Across India.
+
+CTA Buttons:
+
+* Explore Products
+* Contact Us
+
+Sections:
+
+* Company Introduction
+* Why Choose RKD Pharma
+* Featured Products
+* Product Categories
+* Brands We Deal In
+* Company Statistics
+* Testimonials
+* Gallery Preview
+* Contact CTA
+
+=================================================
+
+ABOUT US PAGE
+
+Admin editable.
+
+Sections:
+
+* Company Story
+* Vision
+* Mission
+* Values
+* Infrastructure
+* Distribution Network
+* Quality Assurance
+* Certifications
+* Timeline
+
+=================================================
+
+PRODUCT MANAGEMENT
+
+Admin can:
+
+* Add Product
+* Edit Product
+* Delete Product
+* View Product
+
+Fields:
+
+* Product Name
+* Product Image
+* Brand Name
+* Category
+* Composition
+* Description
+* Benefits
+* Packaging
+* Featured Product
+* Product PDF
+* SEO Metadata
+
+Import all products from PDF.
+
+Create categories:
+
+* Antibiotics
+* Emergency Medicines
+* Life Saving Drugs
+* Specialty Injections
+* Critical Care Medicines
+* ICU Medicines
+* Anaesthesia Products
+* Anti Infectives
+
+Product Search:
+
+* Live Search
+* Filters
+* Sorting
+* Pagination
+
+=================================================
+
+GALLERY MANAGEMENT
+
+Admin can:
+
+* Upload Images
+* Upload Videos
+* Create Albums
+* Delete Media
+* Rearrange Gallery
+
+Gallery should support:
+
+* Lightbox
+* Zoom
+* Fullscreen
+
+=================================================
+
+CONTACT PAGE
+
+Admin Editable
+
+Features:
+
+* Google Maps
+* Contact Form
+* Email Integration
+* WhatsApp Integration
+* Call Buttons
+
+=================================================
+
+SEO REQUIREMENTS
+
+Generate:
+
+* Dynamic Meta Titles
+* Meta Descriptions
+* Open Graph
+* Twitter Cards
+* Structured Data
+* Schema Markup
+* XML Sitemap
+* Robots.txt
+
+Target:
+90+ Lighthouse Score
+
+=================================================
+
+ADMIN PANEL
+
+Hidden Route
+
+/admin-login
+
+Features:
+
+Dashboard
+Products Management
+Gallery Management
+Home Page CMS
+About Us CMS
+Contact CMS
+Testimonials CMS
+FAQs CMS
+Career CMS
+SEO Management
+Media Library
+User Profile
+
+=================================================
+
+ADMIN DASHBOARD
+
+Statistics:
+
+* Total Products
+* Total Gallery Images
+* Total Visitors
+* Contact Inquiries
+* Recent Activities
+
+Charts:
+
+* Monthly Visitors
+* Product Views
+* Inquiry Trends
+
+=================================================
+
+SECURITY
+
+* JWT Authentication
+* Password Hashing
+* Rate Limiting
+* Helmet
+* XSS Protection
+* CSRF Protection
+* SQL Injection Protection
+* Audit Logs
+
+=================================================
+
+API MODULES
+
+Auth API
+Products API
+Gallery API
+CMS API
+Contact API
+SEO API
+Dashboard API
+
+Follow REST standards.
+
+=================================================
+
+RESPONSIVE DESIGN
+
+Desktop
+Laptop
+Tablet
+Mobile
+
+Support:
+
+* iPhone
+* Android
+* iPad
+
+Pixel Perfect Responsive
+
+=================================================
+
+EXTRA FEATURES
+
+* WhatsApp Floating Button
+* Sticky Header
+* Mega Menu
+* Newsletter Subscription
+* Product Brochure Download
+* Brand Showcase Carousel
+* Animated Counters
+* Skeleton Loaders
+* Dark Mode
+* Multi Language Ready
+
+=================================================
+
+CONTENT MANAGEMENT
+
+Every section of the website must be editable from Admin Panel.
+
+No hardcoded data.
+
+All content must come from database and update instantly on the website.
+
+=================================================
+
+DELIVERABLES
+
+1. Complete Frontend
+2. Complete Backend
+3. Database Schema
+4. API Documentation
+5. Admin Dashboard
+6. CMS Management
+7. Authentication
+8. Responsive Design
+9. SEO Optimization
+10. Production Ready Folder Structure
+11. Prisma Models
+12. Deployment Guide
+13. Environment Configuration
+14. Seed Data from RKD Pharma Product Catalog
+15. Reusable Components
+16. Clean Architecture
+17. Enterprise Grade Code Quality
+
+Generate full production-ready source code with best practices and scalable architecture.

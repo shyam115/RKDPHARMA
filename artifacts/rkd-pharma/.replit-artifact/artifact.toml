@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "RKD Pharma Website"
+version = "1.0.0"
+id = "artifacts/rkd-pharma"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23506
+
+[services.development]
+run = "pnpm --filter @workspace/rkd-pharma run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/rkd-pharma", "run", "build" ]
+publicDir = "artifacts/rkd-pharma/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23506"
+BASE_PATH = "/"
