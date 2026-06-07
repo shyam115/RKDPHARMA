@@ -4,23 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Shield, Target, Eye } from "lucide-react";
 
 export default function About() {
-  const { data: content, isLoading } = useGetAboutContent({
-    query: {
-      // Use fallback data if API is not ready
-      initialData: {
-        id: 1,
-        story: "RKD Pharma was established in 2012 with a primary goal of ensuring life-saving drugs reach those in need safely, securely, and swiftly. Based in Ahmedabad, Gujarat, we have built a reputation of unwavering trust among hospitals and healthcare providers.",
-        vision: "To be the most reliable and preferred pharmaceutical distribution partner in India, ensuring zero delays for critical care medicines.",
-        mission: "We strive to bridge the gap between quality manufacturers and healthcare institutions by providing an efficient, transparent, and robust supply chain.",
-        values: "Integrity, Speed, Quality, Compassion, and Excellence.",
-        infrastructure: "State-of-the-art cold chain storage facilities adhering to WHO-GMP guidelines.",
-        distributionNetwork: "Serving over 50 cities across Gujarat and neighboring states.",
-        qualityAssurance: "100% compliance with storage and transit regulations for specialty injections.",
-        certifications: "ISO 9001:2015 certified distribution network.",
-        timeline: "2012: Inception, 2015: Expanded to cold chain, 2018: Partnered with top 10 brands, 2023: Served 1000+ hospitals."
-      } as any
-    }
-  });
+  const { data: content, isLoading } = useGetAboutContent();
 
   return (
     <PublicLayout>

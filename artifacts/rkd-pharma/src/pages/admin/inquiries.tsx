@@ -6,7 +6,7 @@ import { Loader2, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AdminInquiries() {
-  const { data: inquiriesPage, isLoading, refetch } = useGetInquiries({ limit: 50 }, {
+  const { data: inquiries, isLoading, refetch } = useGetInquiries({ limit: 50 }, {
     query: { queryKey: getGetInquiriesQueryKey({ limit: 50 }) }
   });
   
@@ -50,7 +50,7 @@ export default function AdminInquiries() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {inquiriesPage?.data?.map((inquiry) => (
+              {inquiries?.map((inquiry) => (
                 <TableRow key={inquiry.id}>
                   <TableCell className="text-slate-500 text-sm">{new Date(inquiry.createdAt).toLocaleDateString()}</TableCell>
                   <TableCell className="font-medium">{inquiry.name}</TableCell>
@@ -77,7 +77,7 @@ export default function AdminInquiries() {
                   </TableCell>
                 </TableRow>
               ))}
-              {(!inquiriesPage?.data || inquiriesPage.data.length === 0) && (
+              {(!inquiries || inquiries.length === 0) && (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-8 text-slate-500">
                     No inquiries found

@@ -1,69 +1,183 @@
 import { AdminLayout } from "@/components/layout/AdminLayout";
-import { useGetBrands, getGetBrandsQueryKey, useDeleteBrand } from "@workspace/api-client-react";
+import {
+  useGetBrands, useDeleteBrand, useCreateBrand, useUpdateBrand,
+  getGetBrandsQueryKey,
+} from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Plus, Edit, Trash2, Loader2 } from "lucide-react";
+import { Plus, Edit, Trash2, Loader2, X, Package } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
+import type { Brand, BrandInput } from "@workspace/api-client-react";
+
+const EMPTY: BrandInput = { name: "", description: "", displayOrder: 0 };
+
+interface BrandFormProps {
+  initial: BrandInput;
+  onSave: (data: BrandInput) => void;
+  onCancel: () => void;
+  saving: boolean;
+  title: string;
+}
+
+function BrandForm({ initial, onSave, onCancel, saving, title }: BrandFormProps) {
+  const [form, setForm] = useState<BrandInput>(initial);
+  const set = <K extends keyof BrandInput>(k: K, v: BrandInput[K]) => setForm(f => ({ ...f, [k]: v }));
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg">
+        <div className="flex items-center justify-between p-6 border-b border-slate-200">
+          <h2 className="text-xl font-bold text-slate-900">{title}</h2>
+          <button onClick={onCancel} className="text-slate-400 hover:text-slate-600"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="p-6 space-y-4">
+          <div>
+            <Label>Brand Name *</Label>
+            <Input value={form.name} onChange={e => set("name", e.target.value)} placeholder="e.g. Cipla" className="mt-1" />
+          </div>
+          <div>
+            <Label>Description</Label>
+            <Textarea
+              value={form.description ?? ""}
+              onChange={e => set("description", e.target.value)}
+              placeholder="Brief description of the brand..."
+              className="mt-1" rows={3}
+            />
+          </div>
+          <div>
+            <Label>Display Order <span className="text-slate-400 font-normal">(lower = shown first)</span></Label>
+            <Input
+              type="number"
+              value={form.displayOrder ?? 0}
+              onChange={e => set("displayOrder", parseInt(e.target.value) || 0)}
+              className="mt-1 w-32"
+            />
+          </div>
+        </div>
+        <div className="flex justify-end gap-3 p-6 border-t border-slate-200">
+          <Button variant="outline" onClick={onCancel} disabled={saving}>Cancel</Button>
+          <Button onClick={() => onSave(form)} disabled={saving || !form.name.trim()}>
+            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            {title}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function AdminBrands() {
+  const [modal, setModal] = useState<null | { mode: "add" } | { mode: "edit"; brand: Brand }>(null);
+  const { toast } = useToast();
+  const qc = useQueryClient();
+
   const { data: brands, isLoading, refetch } = useGetBrands({
     query: { queryKey: getGetBrandsQueryKey() }
   });
-  
-  const deleteMutation = useDeleteBrand();
-  const { toast } = useToast();
 
-  const handleDelete = (id: number) => {
-    if(confirm("Are you sure you want to delete this brand?")) {
-      deleteMutation.mutate({ id }, {
-        onSuccess: () => {
-          toast({ title: "Success", description: "Brand deleted successfully" });
-          refetch();
-        },
-        onError: () => {
-          toast({ variant: "destructive", title: "Error", description: "Failed to delete brand" });
-        }
+  const deleteMutation = useDeleteBrand();
+  const createMutation = useCreateBrand();
+  const updateMutation = useUpdateBrand();
+
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["getBrands"] });
+    refetch();
+  };
+
+  const handleDelete = (id: number, name: string) => {
+    if (!confirm(`Delete brand "${name}"? This will not delete associated products.`)) return;
+    deleteMutation.mutate({ id }, {
+      onSuccess: () => { toast({ title: "Deleted", description: `${name} removed.` }); invalidate(); },
+      onError: () => toast({ variant: "destructive", title: "Error", description: "Failed to delete brand." }),
+    });
+  };
+
+  const handleSave = (data: BrandInput) => {
+    if (!modal) return;
+    if (modal.mode === "add") {
+      createMutation.mutate({ data }, {
+        onSuccess: () => { toast({ title: "Added", description: `${data.name} created.` }); setModal(null); invalidate(); },
+        onError: () => toast({ variant: "destructive", title: "Error", description: "Failed to create brand." }),
+      });
+    } else {
+      updateMutation.mutate({ id: modal.brand.id, data }, {
+        onSuccess: () => { toast({ title: "Updated", description: `${data.name} saved.` }); setModal(null); invalidate(); },
+        onError: () => toast({ variant: "destructive", title: "Error", description: "Failed to update brand." }),
       });
     }
   };
 
+  const isSaving = createMutation.isPending || updateMutation.isPending;
+
   return (
     <AdminLayout>
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold text-slate-900">Brands</h1>
-        <Button>
+      {modal && (
+        <BrandForm
+          title={modal.mode === "add" ? "Add Brand" : "Edit Brand"}
+          initial={modal.mode === "add" ? EMPTY : {
+            name: modal.brand.name,
+            description: modal.brand.description ?? "",
+            displayOrder: modal.brand.displayOrder ?? 0,
+          }}
+          onSave={handleSave}
+          onCancel={() => setModal(null)}
+          saving={isSaving}
+        />
+      )}
+
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900">Brands</h1>
+          <p className="text-slate-500 text-sm mt-1">{brands?.length ?? 0} pharmaceutical brands</p>
+        </div>
+        <Button onClick={() => setModal({ mode: "add" })}>
           <Plus className="mr-2 h-4 w-4" /> Add Brand
         </Button>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         {isLoading ? (
-          <div className="flex justify-center p-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
+          <div className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>ID</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Products</TableHead>
-                <TableHead>Order</TableHead>
+                <TableHead className="w-12">ID</TableHead>
+                <TableHead>Brand Name</TableHead>
+                <TableHead>Description</TableHead>
+                <TableHead className="w-24 text-center">Products</TableHead>
+                <TableHead className="w-24 text-center">Order</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {brands?.map((brand) => (
-                <TableRow key={brand.id}>
-                  <TableCell className="font-medium">{brand.id}</TableCell>
-                  <TableCell>{brand.name}</TableCell>
-                  <TableCell>{brand.productCount}</TableCell>
-                  <TableCell>{brand.displayOrder || 0}</TableCell>
+                <TableRow key={brand.id} className="hover:bg-slate-50">
+                  <TableCell className="font-medium text-slate-400 text-xs">{brand.id}</TableCell>
+                  <TableCell className="font-semibold text-slate-800">{brand.name}</TableCell>
+                  <TableCell className="text-sm text-slate-500 max-w-64 truncate">{brand.description || <span className="italic text-slate-300">No description</span>}</TableCell>
+                  <TableCell className="text-center">
+                    <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
+                      <Package className="h-3.5 w-3.5" /> {brand.productCount ?? 0}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-center text-sm text-slate-600">{brand.displayOrder ?? 0}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" className="mr-2">
-                      <Edit className="h-4 w-4 text-slate-500" />
+                    <Button
+                      variant="ghost" size="icon" className="mr-1 hover:bg-blue-50"
+                      onClick={() => setModal({ mode: "edit", brand })}
+                    >
+                      <Edit className="h-4 w-4 text-blue-500" />
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={() => handleDelete(brand.id)}>
+                    <Button
+                      variant="ghost" size="icon" className="hover:bg-red-50"
+                      onClick={() => handleDelete(brand.id, brand.name)}
+                    >
                       <Trash2 className="h-4 w-4 text-red-500" />
                     </Button>
                   </TableCell>
@@ -71,9 +185,7 @@ export default function AdminBrands() {
               ))}
               {(!brands || brands.length === 0) && (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8 text-slate-500">
-                    No brands found
-                  </TableCell>
+                  <TableCell colSpan={6} className="text-center py-12 text-slate-400">No brands found</TableCell>
                 </TableRow>
               )}
             </TableBody>
