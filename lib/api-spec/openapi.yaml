@@ -343,6 +343,31 @@ paths:
                 $ref: "#/components/schemas/GalleryItem"
 
   /gallery/{id}:
+    patch:
+      operationId: updateGalleryItem
+      tags: [gallery]
+      summary: Update gallery item (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GalleryItemUpdate"
+      responses:
+        "200":
+          description: Updated gallery item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GalleryItem"
+        "404":
+          description: Not found
     delete:
       operationId: deleteGalleryItem
       tags: [gallery]
@@ -1001,6 +1026,23 @@ components:
     GalleryItemInput:
       type: object
       required: [url, type, album]
+      properties:
+        url:
+          type: string
+        thumbnailUrl:
+          type: string
+        type:
+          type: string
+          enum: [image, video]
+        album:
+          type: string
+        caption:
+          type: string
+        displayOrder:
+          type: integer
+
+    GalleryItemUpdate:
+      type: object
       properties:
         url:
           type: string

@@ -35,6 +35,8 @@ export * from './galleryItem';
 export * from './galleryItemInput';
 export * from './galleryItemInputType';
 export * from './galleryItemType';
+export * from './galleryItemUpdate';
+export * from './galleryItemUpdateType';
 export * from './getGalleryParams';
 export * from './getGalleryType';
 export * from './getInquiriesParams';

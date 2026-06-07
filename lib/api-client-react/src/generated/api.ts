@@ -43,6 +43,7 @@ import type {
   FaqUpdate,
   GalleryItem,
   GalleryItemInput,
+  GalleryItemUpdate,
   GetGalleryParams,
   GetInquiriesParams,
   GetProductsParams,
@@ -1338,6 +1339,78 @@ export const useCreateGalleryItem = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getCreateGalleryItemMutationOptions(options));
+    }
+
+export const getUpdateGalleryItemUrl = (id: number,) => {
+
+
+
+
+  return `/api/gallery/${id}`
+}
+
+/**
+ * @summary Update gallery item (admin)
+ */
+export const updateGalleryItem = async (id: number,
+    galleryItemUpdate: GalleryItemUpdate, options?: RequestInit): Promise<GalleryItem> => {
+
+  return customFetch<GalleryItem>(getUpdateGalleryItemUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      galleryItemUpdate,)
+  }
+);}
+
+
+
+
+export const getUpdateGalleryItemMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGalleryItem>>, TError,{id: number;data: BodyType<GalleryItemUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateGalleryItem>>, TError,{id: number;data: BodyType<GalleryItemUpdate>}, TContext> => {
+
+const mutationKey = ['updateGalleryItem'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateGalleryItem>>, {id: number;data: BodyType<GalleryItemUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateGalleryItem(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateGalleryItemMutationResult = NonNullable<Awaited<ReturnType<typeof updateGalleryItem>>>
+    export type UpdateGalleryItemMutationBody = BodyType<GalleryItemUpdate>
+    export type UpdateGalleryItemMutationError = ErrorType<void>
+
+    /**
+ * @summary Update gallery item (admin)
+ */
+export const useUpdateGalleryItem = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGalleryItem>>, TError,{id: number;data: BodyType<GalleryItemUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateGalleryItem>>,
+        TError,
+        {id: number;data: BodyType<GalleryItemUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateGalleryItemMutationOptions(options));
     }
 
 export const getDeleteGalleryItemUrl = (id: number,) => {

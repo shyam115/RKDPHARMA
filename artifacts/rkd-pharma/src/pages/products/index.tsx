@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Search, Filter, Loader2 } from "lucide-react";
+import { Search, Filter, Loader2, Pill } from "lucide-react";
 
 export default function Products() {
   const [search, setSearch] = useState("");
@@ -14,37 +14,41 @@ export default function Products() {
   const { data: productsPage, isLoading } = useGetProducts({
     search: search || undefined,
     category: category !== "all" ? category : undefined,
-    limit: 20
+    limit: 40
   }, {
     query: {
-      queryKey: getGetProductsQueryKey({ search, category, limit: 20 })
+      queryKey: getGetProductsQueryKey({ search, category, limit: 40 })
     }
   });
 
   return (
     <PublicLayout>
-      <div className="bg-slate-900 text-white py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold mb-4">Product Catalog</h1>
-          <p className="text-slate-300 max-w-2xl mx-auto">Browse our comprehensive range of life-saving drugs, antibiotics, and specialty injections.</p>
+      <div className="bg-slate-900 text-white py-20 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1587854692152-cbe660dbde88?q=80&w=2069&auto=format&fit=crop')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <div className="inline-block px-3 py-1 rounded-full glass-dark text-secondary text-sm font-bold uppercase tracking-wider mb-6">
+            Inventory
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">Product Catalog</h1>
+          <p className="text-lg text-slate-300 max-w-2xl mx-auto font-light">Browse our comprehensive range of life-saving drugs, antibiotics, and specialty injections from WHO-GMP certified manufacturers.</p>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-16">
         {/* Filters */}
-        <div className="flex flex-col md:flex-row gap-4 mb-8 bg-slate-50 p-4 rounded-xl border border-slate-100">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+        <div className="glass bg-white p-6 border border-slate-200 mb-12 flex flex-col md:flex-row gap-4 items-center">
+          <div className="relative flex-1 w-full">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
             <Input 
-              placeholder="Search medicines, compositions..." 
+              placeholder="Search medicines, brand names, compositions..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 bg-white"
+              className="pl-12 h-12 bg-slate-50 border-slate-200 text-lg"
             />
           </div>
-          <div className="w-full md:w-64">
+          <div className="w-full md:w-72">
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="bg-white">
+              <SelectTrigger className="h-12 bg-slate-50 border-slate-200 text-lg">
                 <SelectValue placeholder="Category" />
               </SelectTrigger>
               <SelectContent>
@@ -53,8 +57,10 @@ export default function Products() {
                 <SelectItem value="Emergency Medicines">Emergency Medicines</SelectItem>
                 <SelectItem value="Life Saving Drugs">Life Saving Drugs</SelectItem>
                 <SelectItem value="Specialty Injections">Specialty Injections</SelectItem>
-                <SelectItem value="Critical Care">Critical Care</SelectItem>
+                <SelectItem value="Critical Care Medicines">Critical Care Medicines</SelectItem>
                 <SelectItem value="ICU Medicines">ICU Medicines</SelectItem>
+                <SelectItem value="Anaesthesia Products">Anaesthesia Products</SelectItem>
+                <SelectItem value="Anti Infectives">Anti Infectives</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -62,25 +68,37 @@ export default function Products() {
 
         {/* Grid */}
         {isLoading ? (
-          <div className="flex justify-center py-20">
+          <div className="flex flex-col items-center justify-center py-32 space-y-4">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            <p className="text-slate-500 font-medium">Loading inventory...</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {productsPage?.data?.map(product => (
-              <div key={product.id} className="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-xl transition-all group flex flex-col">
-                <div className="h-48 bg-slate-100 flex items-center justify-center p-4">
-                  {/* Placeholder image for product */}
-                  <div className="w-24 h-24 bg-white rounded-full shadow-sm flex items-center justify-center text-primary font-bold text-2xl border-4 border-slate-50">
-                    {product.name.charAt(0)}
+              <div key={product.id} className="bg-white border border-slate-200 hover:border-primary/40 hover:shadow-xl transition-all group flex flex-col h-full relative">
+                {product.featured && (
+                  <div className="absolute top-4 right-4 z-10 bg-secondary text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded">
+                    Featured
                   </div>
+                )}
+                <div className="h-48 bg-slate-50 flex items-center justify-center p-6 border-b border-slate-100 group-hover:bg-primary/5 transition-colors">
+                  {product.imageUrl ? (
+                    <img src={product.imageUrl} alt={product.name} className="w-full h-full object-contain mix-blend-multiply" />
+                  ) : (
+                    <Pill className="w-20 h-20 text-slate-200 group-hover:text-primary/30 transition-colors" />
+                  )}
                 </div>
-                <div className="p-5 flex-1 flex flex-col">
-                  <div className="text-xs font-semibold text-secondary mb-2">{product.category}</div>
-                  <h3 className="font-bold text-lg mb-1 group-hover:text-primary transition-colors">{product.name}</h3>
-                  <p className="text-sm text-slate-500 mb-4 line-clamp-2">{product.composition}</p>
-                  <p className="text-xs text-slate-400 mb-4 flex-1">By {product.brandName}</p>
-                  <Button asChild variant="outline" className="w-full group-hover:bg-primary group-hover:text-white transition-colors">
+                <div className="p-6 flex-1 flex flex-col">
+                  <div className="text-xs font-bold text-secondary uppercase tracking-wider mb-2">{product.category}</div>
+                  <h3 className="font-bold text-xl mb-2 text-slate-900 group-hover:text-primary transition-colors">{product.name}</h3>
+                  <p className="text-sm text-slate-500 mb-6 flex-1 line-clamp-3 leading-relaxed">{product.composition}</p>
+                  
+                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between mt-auto mb-6">
+                    <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">Manufacturer</span>
+                    <span className="text-sm font-bold text-primary">{product.brandName}</span>
+                  </div>
+                  
+                  <Button asChild variant="outline" className="w-full border-2 border-primary text-primary group-hover:bg-primary group-hover:text-white rounded-none font-semibold transition-all">
                     <Link href={`/products/${product.id}`}>View Details</Link>
                   </Button>
                 </div>
@@ -88,10 +106,15 @@ export default function Products() {
             ))}
             
             {(!productsPage?.data || productsPage.data.length === 0) && (
-              <div className="col-span-full text-center py-20 text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                <Filter className="h-12 w-12 mx-auto mb-4 text-slate-300" />
-                <p className="text-lg">No products found matching your criteria.</p>
-                <Button variant="link" onClick={() => { setSearch(""); setCategory("all"); }} className="mt-2">Clear Filters</Button>
+              <div className="col-span-full flex flex-col items-center justify-center py-32 text-center bg-slate-50 border border-dashed border-slate-300">
+                <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-6 shadow-sm">
+                  <Filter className="h-10 w-10 text-slate-300" />
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 mb-2">No products found</h3>
+                <p className="text-slate-500 mb-6">Try adjusting your search or category filters.</p>
+                <Button onClick={() => { setSearch(""); setCategory("all"); }} className="bg-primary text-white rounded-none px-8 font-semibold">
+                  Clear All Filters
+                </Button>
               </div>
             )}
           </div>

@@ -153,6 +153,23 @@ export interface GalleryItemInput {
   displayOrder?: number;
 }
 
+export type GalleryItemUpdateType = typeof GalleryItemUpdateType[keyof typeof GalleryItemUpdateType];
+
+
+export const GalleryItemUpdateType = {
+  image: 'image',
+  video: 'video',
+} as const;
+
+export interface GalleryItemUpdate {
+  url?: string;
+  thumbnailUrl?: string;
+  type?: GalleryItemUpdateType;
+  album?: string;
+  caption?: string;
+  displayOrder?: number;
+}
+
 export interface ContactInput {
   name: string;
   email: string;

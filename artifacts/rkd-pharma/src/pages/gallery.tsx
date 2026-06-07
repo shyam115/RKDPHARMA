@@ -1,14 +1,14 @@
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { useGetGallery, getGetGalleryQueryKey, useGetAlbums, getGetAlbumsQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useState } from "react";
-import { ZoomIn } from "lucide-react";
+import { ZoomIn, Image as ImageIcon } from "lucide-react";
 
 export default function Gallery() {
   const [selectedAlbum, setSelectedAlbum] = useState<string>("all");
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState<{url: string, caption?: string | null} | null>(null);
 
   const { data: albums } = useGetAlbums({
     query: { queryKey: getGetAlbumsQueryKey() }
@@ -22,60 +22,71 @@ export default function Gallery() {
 
   return (
     <PublicLayout>
-      <div className="bg-slate-900 text-white py-16">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold mb-4">Infrastructure & Gallery</h1>
-          <p className="text-slate-300 max-w-2xl mx-auto">Take a glimpse into our state-of-the-art cold chain storage and distribution facilities.</p>
+      <div className="bg-slate-900 text-white py-20 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1587854692152-cbe660dbde88?q=80&w=2069&auto=format&fit=crop')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <div className="inline-block px-3 py-1 rounded-full glass-dark text-secondary text-sm font-bold uppercase tracking-wider mb-6">
+            Infrastructure
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">Our Facilities</h1>
+          <p className="text-lg text-slate-300 max-w-2xl mx-auto font-light leading-relaxed">Take a glimpse into our state-of-the-art cold chain storage, distribution facilities, and office infrastructure.</p>
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-16">
         {albums && albums.length > 0 && (
-          <Tabs defaultValue="all" value={selectedAlbum} onValueChange={setSelectedAlbum} className="w-full mb-12">
-            <div className="flex justify-center">
-              <TabsList className="bg-slate-100 p-1 flex-wrap h-auto">
-                <TabsTrigger value="all" className="px-6 py-2">All Photos</TabsTrigger>
+          <div className="flex justify-center mb-12">
+            <Tabs defaultValue="all" value={selectedAlbum} onValueChange={setSelectedAlbum} className="w-full max-w-3xl">
+              <TabsList className="bg-slate-100 p-1 flex flex-wrap h-auto w-full justify-center">
+                <TabsTrigger value="all" className="px-6 py-2.5 text-sm font-semibold uppercase tracking-wider data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">All Photos</TabsTrigger>
                 {albums.map(album => (
-                  <TabsTrigger key={album} value={album} className="px-6 py-2">{album}</TabsTrigger>
+                  <TabsTrigger key={album} value={album} className="px-6 py-2.5 text-sm font-semibold uppercase tracking-wider data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm">{album}</TabsTrigger>
                 ))}
               </TabsList>
-            </div>
-          </Tabs>
+            </Tabs>
+          </div>
         )}
 
         {isLoading ? (
-          <div className="columns-1 sm:columns-2 md:columns-3 gap-6 space-y-6">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-64 w-full rounded-xl" />
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <Skeleton key={i} className={`w-full bg-slate-100 ${i % 3 === 0 ? 'h-96' : i % 2 === 0 ? 'h-64' : 'h-80'}`} />
             ))}
           </div>
         ) : (
-          <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6 space-y-6">
+          <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
             {items?.map(item => (
               <div 
                 key={item.id} 
-                className="break-inside-avoid relative group rounded-xl overflow-hidden cursor-pointer shadow-sm border border-slate-200"
-                onClick={() => setSelectedImage(item.url)}
+                className="break-inside-avoid relative group overflow-hidden cursor-pointer bg-slate-100 border border-slate-200"
+                onClick={() => item.url && setSelectedImage({url: item.url, caption: item.caption})}
               >
-                {/* Fallback to gray box if no valid URL, typically you'd use <img src={item.url} /> */}
-                <div className="w-full min-h-[200px] bg-slate-200 aspect-[4/3] flex items-center justify-center">
-                   {item.url ? <img src={item.url} alt={item.caption || "Gallery image"} className="w-full h-full object-cover" /> : <span className="text-slate-400">Image</span>}
+                {item.url ? (
+                  <img src={item.url} alt={item.caption || "Facility image"} className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-700" loading="lazy" />
+                ) : (
+                  <div className="w-full aspect-[4/3] flex flex-col items-center justify-center text-slate-300">
+                    <ImageIcon className="w-12 h-12 mb-2" />
+                    <span className="text-sm font-medium">Image unavailable</span>
+                  </div>
+                )}
+                
+                <div className="absolute inset-0 bg-primary/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
+                  <ZoomIn className="text-white w-12 h-12 transform scale-50 group-hover:scale-100 transition-transform duration-300" />
                 </div>
                 
-                <div className="absolute inset-0 bg-primary/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
-                  <ZoomIn className="text-white w-10 h-10" />
-                </div>
                 {item.caption && (
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-white transform translate-y-full group-hover:translate-y-0 transition-transform">
-                    <p className="text-sm font-medium">{item.caption}</p>
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-6 text-white transform translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
+                    <p className="text-sm font-semibold tracking-wide">{item.caption}</p>
+                    <p className="text-xs text-slate-300 uppercase tracking-wider mt-1">{item.album}</p>
                   </div>
                 )}
               </div>
             ))}
 
             {(!items || items.length === 0) && (
-              <div className="col-span-full text-center py-20 text-slate-500">
-                <p className="text-lg">No images found in this album.</p>
+              <div className="col-span-full flex flex-col items-center justify-center py-20 text-center bg-slate-50 border border-dashed border-slate-300 w-full break-inside-avoid">
+                <ImageIcon className="h-12 w-12 text-slate-300 mb-4" />
+                <p className="text-xl text-slate-500 font-medium">No images found in this category.</p>
               </div>
             )}
           </div>
@@ -83,9 +94,17 @@ export default function Gallery() {
       </div>
 
       <Dialog open={!!selectedImage} onOpenChange={(open) => !open && setSelectedImage(null)}>
-        <DialogContent className="max-w-5xl bg-transparent border-none shadow-none p-0 overflow-hidden flex items-center justify-center">
+        <DialogContent className="max-w-[90vw] w-fit max-h-[95vh] bg-black/95 border-none shadow-2xl p-0 overflow-hidden flex flex-col items-center justify-center" aria-describedby="fullscreen-image-caption">
+          <DialogTitle className="sr-only">Image Preview</DialogTitle>
           {selectedImage && (
-             <img src={selectedImage} alt="Fullscreen preview" className="max-w-full max-h-[90vh] object-contain rounded-md" />
+            <div className="relative w-full h-full flex flex-col items-center">
+              <img src={selectedImage.url} alt={selectedImage.caption || "Fullscreen preview"} className="max-w-full max-h-[85vh] object-contain" />
+              {selectedImage.caption && (
+                <div id="fullscreen-image-caption" className="absolute bottom-0 w-full bg-black/80 p-4 text-center">
+                  <p className="text-white text-lg font-medium">{selectedImage.caption}</p>
+                </div>
+              )}
+            </div>
           )}
         </DialogContent>
       </Dialog>

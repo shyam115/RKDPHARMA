@@ -297,6 +297,33 @@ export const CreateGalleryItemBody = zod.object({
 
 
 /**
+ * @summary Update gallery item (admin)
+ */
+export const UpdateGalleryItemParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateGalleryItemBody = zod.object({
+  "url": zod.string().optional(),
+  "thumbnailUrl": zod.string().optional(),
+  "type": zod.enum(['image', 'video']).optional(),
+  "album": zod.string().optional(),
+  "caption": zod.string().optional(),
+  "displayOrder": zod.number().optional()
+})
+
+export const UpdateGalleryItemResponse = zod.object({
+  "id": zod.number(),
+  "url": zod.string(),
+  "thumbnailUrl": zod.string().nullish(),
+  "type": zod.enum(['image', 'video']),
+  "album": zod.string(),
+  "caption": zod.string().nullish(),
+  "displayOrder": zod.number()
+})
+
+
+/**
  * @summary Delete gallery item (admin)
  */
 export const DeleteGalleryItemParams = zod.object({
